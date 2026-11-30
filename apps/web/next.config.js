@@ -46,9 +46,12 @@ const nextConfig = {
   },
   async rewrites() {
     // Proxy /api/* sang backend NestJS để web gọi cùng origin (ảnh asset cũng qua đây).
-    // Sau khi nginx nhận `/backend-api/*`, rewrite này chỉ còn phục vụ các lời gọi TƯƠNG ĐỐI `/api/*`
-    // (đăng nhập ở `login/page.tsx` dùng đường tương đối) — giữ lại, đừng gỡ.
-    return [{ source: '/api/:path*', destination: `${API}/api/:path*` }];
+    // Kèm fallback cho /backend-api/api/*: nếu domain mới (vd bookonwardticket.net) trỏ thẳng vào Next (:3062)
+    // mà chưa kịp khai báo khối `location ^~ /backend-api/` trên nginx, Next vẫn tự chuyển tiếp về backend.
+    return [
+      { source: '/api/:path*', destination: `${API}/api/:path*` },
+      { source: '/backend-api/api/:path*', destination: `${API}/api/:path*` },
+    ];
   },
 };
 

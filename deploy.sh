@@ -10,9 +10,11 @@
 #   KHÔNG đưa seed vào script: upsert sẽ RESET mật khẩu admin về giá trị env MỖI lần deploy.
 set -e
 
-# Tự động nhận diện domain (dpboss.pet hoặc mmo-coin.com):
+# Tự động nhận diện domain (bookonwardticket.net, dpboss.pet hoặc mmo-coin.com):
 if [ -z "$DOMAIN" ]; then
-  if grep -qs "dpboss.pet" /etc/nginx/sites-enabled/* 2>/dev/null || [ -f "deploy.sh.bak-20260807" ]; then
+  if grep -qs "bookonwardticket.net" /etc/nginx/sites-enabled/* 2>/dev/null; then
+    DOMAIN="bookonwardticket.net"
+  elif grep -qs "dpboss.pet" /etc/nginx/sites-enabled/* 2>/dev/null || [ -f "deploy.sh.bak-20260807" ]; then
     DOMAIN="dpboss.pet"
   else
     DOMAIN="mmo-coin.com"

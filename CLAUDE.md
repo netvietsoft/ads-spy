@@ -30,6 +30,9 @@ Mọi quy chuẩn phát triển, quy định an toàn và nguyên tắc phân va
     - Trạng thái chấm màu shop trên `/shophuntershopify` (`getIdsDbStatus`): `🔴` (chưa có trong `sh_shop`), `⚪` (có trong `sh_shop` nhưng chưa có dòng trong `sh_shop_revenue_daily`), `🟢` (đã có chuỗi doanh thu ngày trong `sh_shop_revenue_daily`).
     - `SH_HARVEST_ALL_SLICES` (61 lát cắt: 8 tiêu chí Sort `SH_SORTS_SHOPS` + 53 lát cắt Danh mục/Quốc gia) tự động reset con trỏ về `0` khi sang ngày UTC mới (`sh_harvest_slices_day !== today`) và luôn nạp `sh_shop_revenue_daily` (`enrichAndUpsertShop`).
     - `ShService.explore('shops')` tự động xếp hàng nền (`enqueueBgShopSync`) cho các shop `🔴`/`⚪`, và giao diện `ShopHunterPanel.tsx` hỗ trợ đồng bộ ngầm qua `POST /api/sh/shops/sync-batch` + nút `"⚡ Quét & Đồng bộ tự động"`.
+  - **Đa tên miền & Cookie đăng nhập (`cookie.util.ts`, `next.config.js`, `middleware.ts`)**:
+    - `cookieOptions(maxAgeMs, req)` tự động suy ra `domain` (`.bookonwardticket.net`, `.dpboss.pet`, `.mmo-coin.com`) và cờ `secure` (`http` vs `https`) từ `x-client-host` / `x-client-proto` / `origin` / `referer` / `cf-visitor` / `x-forwarded-host` / `x-forwarded-proto` thay vì ép cứng `|| authConfig.secureCookie` (vốn luôn `true` khi `APP_BASE_URL=https://...`).
+    - `middleware.ts` và `next.config.js` đều có fallback cho `/backend-api/api/:path*` về `${API}/api/:path*` để domain mới hoạt động ngay cả khi vhost Nginx chỉ proxy về Next.js `:3062`.
 
 ---
 
