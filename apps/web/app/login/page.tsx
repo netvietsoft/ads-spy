@@ -30,7 +30,12 @@ export default function LoginPage() {
     if (loading) return;
     setLoading(true); setErr('');
     try {
-      const r = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: pw }) });
+      const clientHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (typeof window !== 'undefined') {
+        clientHeaders['X-Client-Host'] = window.location.hostname;
+        clientHeaders['X-Client-Proto'] = window.location.protocol.replace(':', '');
+      }
+      const r = await fetch('/api/auth/login', { method: 'POST', headers: clientHeaders, body: JSON.stringify({ email, password: pw }) });
       const data = await r.json().catch(() => ({}));
       if (r.ok) {
         // Khách (role user) → thẳng công cụ Shopify (gated); staff → next/'/home'.

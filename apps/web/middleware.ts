@@ -17,7 +17,7 @@ function redirectTo(req: NextRequest, path: string) {
 
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  if (pathname.startsWith('/api/')) return NextResponse.next(); // /api/* proxy sang BE (BE tự guard)
+  if (pathname.startsWith('/api/') || pathname.startsWith('/backend-api/')) return NextResponse.next(); // /api/* & /backend-api/* proxy sang BE (BE tự guard)
   const hit = (p: string) => pathname === p || pathname.startsWith(p + '/');
   if (DISABLED_TO_LOGIN.some(hit)) return redirectTo(req, '/login'); // trang SaaS công khai tạm khóa
   if (DISABLED_TO_ADMIN.some(hit)) return redirectTo(req, '/admin/users'); // gói + doanh thu admin tạm khóa → Người dùng

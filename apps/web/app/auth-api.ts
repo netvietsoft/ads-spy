@@ -5,15 +5,23 @@ async function j(r: Response) {
   if (!r.ok) throw new Error((await r.json().catch(() => ({} as any)))?.message || '');
   return r.json();
 }
+function clientJsonHeaders(): Record<string, string> {
+  const h: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (typeof window !== 'undefined') {
+    h['X-Client-Host'] = window.location.hostname;
+    h['X-Client-Proto'] = window.location.protocol.replace(':', '');
+  }
+  return h;
+}
 export async function me() {
   const r = await fetch('/api/auth/me');
   return r.ok ? await r.json() : null;
 }
 export async function login(email: string, password: string) {
-  return j(await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) }));
+  return j(await fetch('/api/auth/login', { method: 'POST', headers: clientJsonHeaders(), body: JSON.stringify({ email, password }) }));
 }
 export async function register(email: string, password: string, name?: string) {
-  return j(await fetch('/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password, name }) }));
+  return j(await fetch('/api/auth/register', { method: 'POST', headers: clientJsonHeaders(), body: JSON.stringify({ email, password, name }) }));
 }
 export async function forgot(email: string) {
   return j(await fetch('/api/auth/forgot-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) }));

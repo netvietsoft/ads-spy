@@ -4,6 +4,17 @@ Nhật ký thay đổi. Ngày mới nhất ở trên. Chi tiết kiến trúc: [
 
 ---
 
+## 2026-11-30 — Khắc Phục Lỗi Không Đăng Nhập Được Khi Đổi/Thêm Tên Miền Mới (`http://bookonwardticket.net` / `https://bookonwardticket.net`) (TASK-073)
+
+- **Tự Động Thích Ứng Cookie `Domain` & Cờ `Secure` Theo Giao Thức / Host Thực Tế (`cookie.util.ts`, `login/page.tsx`, `auth-api.ts`)**:
+  - Khắc phục lỗi `isHttps` luôn bằng `true` do phép `|| authConfig.secureCookie` (khi `APP_BASE_URL=https://mmo-coin.com`), khiến truy cập qua giao thức HTTP (`http://bookonwardticket.net/login`) bị gắn cờ `Secure` vào cookie `gas_session` và bị trình duyệt từ chối lưu/gửi lại (gây vòng lặp đá về `/login?next=...`).
+  - Khắc phục lỗi mất `Host` gốc khi request `/api/auth/login` đi qua Next.js rewrite (`req.headers.host` thành `127.0.0.1:8075`): bổ sung đọc `x-client-host`, `x-client-proto`, `origin`, `referer`, `cf-visitor`, `x-forwarded-host`, `x-forwarded-proto` để luôn lấy đúng domain (`.bookonwardticket.net`, `.dpboss.pet`, `.mmo-coin.com`) và đúng giao thức (`http` vs `https`).
+- **Fallback Rewrite `/backend-api/api/*` Cho Tên Miền Mới (`middleware.ts`, `next.config.js`, `deploy/nginx-mmo-coin.conf`, `deploy.sh`)**:
+  - Cho phép `/backend-api/*` đi qua `middleware.ts` và thêm rule rewrite dự phòng `/backend-api/api/:path* → ${API}/api/:path*` trong `next.config.js` để tên miền mới hoạt động ngay cả khi vhost Nginx chỉ trỏ về cổng `:3062` của Next.js.
+  - Bổ sung `bookonwardticket.net www.bookonwardticket.net dpboss.pet` và `proxy_set_header X-Forwarded-Host $host;` vào `deploy/nginx-mmo-coin.conf` + tự động nhận diện `bookonwardticket.net` trong `deploy.sh`.
+
+---
+
 ## 2026-11-07 — Tự Động Quét & Đồng Bộ Hàng Ngày 8 Tiêu Chí Sort + 53 Lát Cắt Trên ShopHunter, Lên Thẳng Chấm Xanh 90 Ngày Khi Xem `/shophuntershopify` & Nút Quét Tự Động (TASK-072)
 
 - **Tự Động Quét & Đồng Bộ Hàng Ngày Ở Nền (`sh.harvest.service.ts`, `sh.mysql.ts`)**:
