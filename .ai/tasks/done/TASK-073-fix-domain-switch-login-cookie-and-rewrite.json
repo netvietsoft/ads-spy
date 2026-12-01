@@ -1,9 +1,15 @@
 {
   "id": "TASK-073",
   "title": "Khắc phục lỗi không đăng nhập được khi đổi/thêm tên miền mới (http/https bookonwardticket.net)",
+  "description": "1) Cập nhật cookieOptions(maxAgeMs, req) trong apps/api/src/auth/cookie.util.ts tự động xác định đúng domain thực tế (.bookonwardticket.net, .dpboss.pet, .mmo-coin.com) và cờ secure (http vs https) từ x-client-host, x-client-proto, origin, referer, cf-visitor, x-forwarded-host, x-forwarded-proto (loại bỏ lỗi ép cứng secure: true do || authConfig.secureCookie khi APP_BASE_URL=https://...). 2) Gửi X-Client-Host và X-Client-Proto từ login/page.tsx và auth-api.ts. 3) Cho phép /backend-api/* đi qua middleware.ts và thêm fallback rewrite /backend-api/api/:path* -> API/api/:path* trong next.config.js. 4) Cập nhật deploy/nginx-mmo-coin.conf và deploy.sh hỗ trợ bookonwardticket.net.",
   "status": "done",
   "owner": "Agent-2-Backend",
   "priority": "high",
+  "branch": "fix/TASK-073-domain-switch-login",
+  "commits": [
+    "70245a7",
+    "44cc8e1"
+  ],
   "files_allowed": [
     "apps/api/src/auth/cookie.util.ts",
     "apps/api/src/auth/cookie.util.spec.ts",

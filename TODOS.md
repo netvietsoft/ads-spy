@@ -1,6 +1,6 @@
 # BẢNG TIẾN ĐỘ NHIỆM VỤ (TODOS.md)
 
-> **Cập nhật lần cuối**: 2026-11-30 19:02:24 (GMT+7)  
+> **Cập nhật lần cuối**: 2026-12-01 11:39:56 (GMT+7)  
 > **Dự án**: Google Ads Spy & SaaS Intelligence Platform  
 > **Nguồn trạng thái**: `.ai/tasks/` & `.ai/state.json`
 
@@ -8,11 +8,17 @@
 
 ## 🟢 ĐÃ HOÀN THÀNH (DONE)
 
+- [x] **TASK-073**: Khắc phục lỗi không đăng nhập được khi đổi/thêm tên miền mới (`http://bookonwardticket.net` / `https://bookonwardticket.net`)
+  - **Mô tả**: 1) Cập nhật `cookieOptions(maxAgeMs, req)` trong `apps/api/src/auth/cookie.util.ts` tự động xác định đúng domain thực tế (`.bookonwardticket.net`, `.dpboss.pet`, `.mmo-coin.com`) và cờ `secure` (`http` vs `https`) từ `x-client-host`, `x-client-proto`, `origin`, `referer`, `cf-visitor`, `x-forwarded-host`, `x-forwarded-proto` (loại bỏ lỗi ép cứng `secure: true` do `|| authConfig.secureCookie` khi `APP_BASE_URL=https://...` khiến trình duyệt từ chối lưu cookie trên `http://` và mất `Host` gốc khi đi qua Next.js rewrite `127.0.0.1:8075`). 2) Bổ sung header `X-Client-Host` / `X-Client-Proto` từ `apps/web/app/login/page.tsx` và `apps/web/app/auth-api.ts`. 3) Cho phép `/backend-api/*` đi qua `apps/web/middleware.ts` và thêm fallback rewrite `/backend-api/api/:path* → ${API}/api/:path*` trong `apps/web/next.config.js` để tên miền mới hoạt động ngay cả khi Nginx chỉ proxy về Next.js `:3062`. 4) Cập nhật `deploy/nginx-mmo-coin.conf` (thêm `bookonwardticket.net www.bookonwardticket.net dpboss.pet` + `X-Forwarded-Host $host`) và `deploy.sh` (tự nhận diện `bookonwardticket.net`). 5) Quality Gate: unit test `cookie.util.spec.ts` + `auth.controller.spec.ts` 10/10 PASS, build API PASS.
+  - **Branch**: `fix/TASK-073-domain-switch-login` (đã merge `main`, commit `70245a7` / `44cc8e1`)
+  - **Files**: `apps/api/src/auth/cookie.util.ts`, `apps/api/src/auth/cookie.util.spec.ts`, `apps/web/app/login/page.tsx`, `apps/web/app/auth-api.ts`, `apps/web/middleware.ts`, `apps/web/next.config.js`, `deploy/nginx-mmo-coin.conf`, `deploy.sh`
+  - **Tài liệu**: [`docs/handoff-2026-11-30-fix-domain-switch-login.md`](docs/handoff-2026-11-30-fix-domain-switch-login.md)
+
 - [x] **TASK-072**: Tự động quét & đồng bộ hàng ngày 8 Sort + 53 lát cắt trên ShopHunter, tự động lên chấm Xanh 90 ngày khi xem /shophuntershopify và thêm nút Quét & Đồng bộ tự động
   - **Mô tả**: 1) Mở rộng `ShHarvestService.runHarvestSlices` quét qua cả 8 tiêu chí Sort (`SH_SORTS_SHOPS`, `seq: -8..-1`, từ `from = 0 → 1000`) + 53 lát cắt Danh mục/Quốc gia (`seq: 0..52`), tự động reset con trỏ về `0` khi sang ngày mới (`sh_harvest_slices_day !== today`) sau khi hoàn tất 1 vòng (`all_done`), và cập nhật `isShopFresh()` + `enrichAndUpsertShop()` để mọi shop chưa có trong DB (`🔴`) hoặc chưa có doanh thu ngày trong `sh_shop_revenue_daily` (`⚪`) đều tự động kéo `shopDetail` + chuỗi doanh thu 90 ngày lên thẳng chấm Xanh (`🟢`). 2) Trong `ShService.explore()`, tự động xếp hàng đồng bộ ngầm (`enqueueBgShopSync`, fire-and-forget) kéo `shopDetail` + `sh_shop_revenue_daily` cho các shop chấm Đỏ/Xám trên trang `/shophuntershopify`, kèm API `POST /api/sh/shops/sync-batch`. 3) Trên `ShopHunterPanel.tsx`, tự động đồng bộ chấm Đỏ/Xám lên Xanh khi lướt và bổ sung nút `"⚡ Quét & Đồng bộ tự động"` để tự động lật trang (`0 → 1000`) và đồng bộ toàn bộ shop theo bộ lọc hiện tại mà không cần cuộn tay.
   - **Branch**: `fix/TASK-072-shophunter-auto-harvest-and-sync` (đã merge `main`)
   - **Files**: `apps/api/src/shophunter/sh.harvest.service.ts`, `apps/api/src/shophunter/sh.service.ts`, `apps/api/src/shophunter/sh.mysql.ts`, `apps/api/src/shophunter/sh.controller.ts`, `apps/api/src/shophunter/sh.harvest.spec.ts`, `apps/web/app/api.ts`, `apps/web/app/components/ShopHunterPanel.tsx`
-  - **Tài liệu**: [`docs/handoff-2026-11-06-bwdetect-productrev-bwtraffic-optimization.md`](docs/handoff-2026-11-06-bwdetect-productrev-bwtraffic-optimization.md)
+  - **Tài liệu**: [`docs/handoff-2026-11-07-shophunter-auto-harvest-and-sync.md`](docs/handoff-2026-11-07-shophunter-auto-harvest-and-sync.md)
 
 - [x] **TASK-071**: Mở rộng job bwtraffic quét xuyên suốt 3 kho (sh_shop, aff_library, shopify_buildwith) & bổ sung cột Traffic/tháng cho /localdb/shops
   - **Mô tả**: 1) Cập nhật `ShopifyBwMysql.rowsMissingTraffic`, `markTrafficTried`, `resetFailedTrafficTries`, `countMissingTraffic` và `ShopifyBwService.fillTraffic` để job `bwtraffic` tự động lấy hàng đợi xuyên suốt 3 kho theo thứ tự ưu tiên: `sh_shop` (ưu tiên `revenue_month DESC`, dùng bảng phụ `sh_shop_traffic_tried` để không cần `ALTER TABLE sh_shop`) → `aff_library` (`id DESC`) → `shopify_buildwith` (ưu tiên shop có Affiliate `aff_apps`/`aff_links` và có doanh thu `revenue_month > 0` trước). 2) Trong `sh.mysql.ts`, thêm `attachShopTraffic` (truy vấn phụ theo `IN (?)` trên `aff_domain_traffic` cho các dòng trên trang hiện tại, tránh `LEFT JOIN` trực tiếp bảng lớn `sh_shop`) và hỗ trợ `sortBy: 'traffic'` / `sort: 'traffic_desc'` trong `queryLocalShops`. 3) Trong `LocalDbPanel.tsx`, hiển thị cột `Traffic/th`, tuỳ chọn sắp xếp `Traffic ↓`, và tích hợp `TrafficHistoryModal` khi bấm vào ô traffic trên `/localdb/shops`.
