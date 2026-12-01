@@ -54,5 +54,9 @@ old/
 scratch/
 __pycache__/
 *.pyc
+.playwright-mcp/
+*.sql.gz
+apps/api/apps/
+
 
 

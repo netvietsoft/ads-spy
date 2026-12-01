@@ -1,0 +1,29 @@
+{
+  "id": "TASK-074",
+  "title": "Dọn dẹp rác, xóa cache/profile/dump thừa và sắp xếp lại cấu trúc thư mục dự án",
+  "description": "Xóa các thư mục tạm/rác/cache nặng (.playwright-mcp, .superpowers, logs, old, Test, scratch, apps/api/scratch, apps/api/apps, apps/api/.pw-profile, apps/web/.next, apps/web/.next-dev, apps/web/app/traffictool, Traffic tool, shopify-dawn-clone-overtimegearz-shop.zip, scripts/__pycache__, scripts/safe_sync_*.sql.gz); gom các script chạy 1 lần vào scripts/archive/ và apps/api/scripts/debug/; bổ sung quy tắc chặn rác vào .gitignore.",
+  "status": "done",
+  "owner": "Agent-10-DevOps",
+  "priority": "medium",
+  "branch": "chore/TASK-074-workspace-cleanup",
+  "files_allowed": [
+    ".gitignore",
+    ".playwright-mcp/**",
+    "scripts/**",
+    "apps/api/scripts/**",
+    "CHANGELOG.md",
+    "docs/changelog.md",
+    "TODOS.md",
+    ".ai/state.json",
+    ".ai/tasks/**"
+  ],
+  "acceptance_criteria": [
+    "Xóa sạch các thư mục rác/nháp/cache thừa và 2 file dump *.sql.gz nặng khỏi repo",
+    "Sắp xếp gọn thư mục scripts/ (đưa script chạy 1 lần vào scripts/archive/) và apps/api/scripts/ (đưa script debug vào apps/api/scripts/debug/)",
+    "Cập nhật .gitignore chặn .playwright-mcp/, *.sql.gz, apps/api/apps/",
+    "Build API và kiểm tra git status sạch, merge main và push origin/main"
+  ],
+  "created_at": "2026-12-01T11:44:00+07:00",
+  "updated_at": "2026-12-01T11:45:00+07:00",
+  "completed_at": "2026-12-01T11:45:00+07:00"
+}

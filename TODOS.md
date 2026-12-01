@@ -1,12 +1,17 @@
 # BẢNG TIẾN ĐỘ NHIỆM VỤ (TODOS.md)
 
-> **Cập nhật lần cuối**: 2026-12-01 11:39:56 (GMT+7)  
+> **Cập nhật lần cuối**: 2026-12-01 11:45:02 (GMT+7)  
 > **Dự án**: Google Ads Spy & SaaS Intelligence Platform  
 > **Nguồn trạng thái**: `.ai/tasks/` & `.ai/state.json`
 
 ---
 
 ## 🟢 ĐÃ HOÀN THÀNH (DONE)
+
+- [x] **TASK-074**: Dọn dẹp rác, xóa cache/profile/dump thừa (~700 MB) và sắp xếp lại cấu trúc thư mục dự án
+  - **Mô tả**: 1) Xóa sạch các thư mục rác, nháp và cache nặng không cần thiết (~700 MB): `apps/api/.pw-profile/`, `apps/api/apps/`, `apps/web/.next/`, `apps/web/.next-dev/`, `apps/web/tsconfig.tsbuildinfo`, `.playwright-mcp/`, `.superpowers/`, `logs/`, `old/`, `scratch/`, `apps/api/scratch/`, `Test/`, `Traffic tool/`, `apps/web/app/traffictool/`, `shopify-dawn-clone-overtimegearz-shop.zip`, `scripts/__pycache__/`. 2) Gỡ khỏi git 2 file dump SQL nén chạy 1 lần (`scripts/safe_sync_*.sql.gz`, ~4.75 MB) và file debug `.playwright-mcp/page-*.yml`. 3) Gom 20 script chạy 1 lần vào `scripts/archive/` và 4 script debug vào `apps/api/scripts/debug/`. 4) Cập nhật `.gitignore` chặn `.playwright-mcp/`, `*.sql.gz`, `apps/api/apps/`.
+  - **Branch**: `chore/TASK-074-workspace-cleanup` (đã merge `main`)
+  - **Files**: `.gitignore`, `scripts/`, `apps/api/scripts/`, `CHANGELOG.md`, `docs/changelog.md`, `TODOS.md`
 
 - [x] **TASK-073**: Khắc phục lỗi không đăng nhập được khi đổi/thêm tên miền mới (`http://bookonwardticket.net` / `https://bookonwardticket.net`)
   - **Mô tả**: 1) Cập nhật `cookieOptions(maxAgeMs, req)` trong `apps/api/src/auth/cookie.util.ts` tự động xác định đúng domain thực tế (`.bookonwardticket.net`, `.dpboss.pet`, `.mmo-coin.com`) và cờ `secure` (`http` vs `https`) từ `x-client-host`, `x-client-proto`, `origin`, `referer`, `cf-visitor`, `x-forwarded-host`, `x-forwarded-proto` (loại bỏ lỗi ép cứng `secure: true` do `|| authConfig.secureCookie` khi `APP_BASE_URL=https://...` khiến trình duyệt từ chối lưu cookie trên `http://` và mất `Host` gốc khi đi qua Next.js rewrite `127.0.0.1:8075`). 2) Bổ sung header `X-Client-Host` / `X-Client-Proto` từ `apps/web/app/login/page.tsx` và `apps/web/app/auth-api.ts`. 3) Cho phép `/backend-api/*` đi qua `apps/web/middleware.ts` và thêm fallback rewrite `/backend-api/api/:path* → ${API}/api/:path*` trong `apps/web/next.config.js` để tên miền mới hoạt động ngay cả khi Nginx chỉ proxy về Next.js `:3062`. 4) Cập nhật `deploy/nginx-mmo-coin.conf` (thêm `bookonwardticket.net www.bookonwardticket.net dpboss.pet` + `X-Forwarded-Host $host`) và `deploy.sh` (tự nhận diện `bookonwardticket.net`). 5) Quality Gate: unit test `cookie.util.spec.ts` + `auth.controller.spec.ts` 10/10 PASS, build API PASS.
