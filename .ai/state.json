@@ -1,8 +1,14 @@
 {
-  "updated_at": "2026-12-01T11:39:56+07:00",
+  "updated_at": "2026-12-01T11:45:02+07:00",
   "project": "Google Ads Spy & SaaS Intelligence Platform",
   "active_task": null,
   "recent_tasks": [
+    {
+      "id": "TASK-074",
+      "title": "Dọn dẹp rác, xóa cache/profile/dump thừa và sắp xếp lại cấu trúc thư mục dự án",
+      "status": "done",
+      "completed_at": "2026-12-01T11:45:00+07:00"
+    },
     {
       "id": "TASK-073",
       "title": "Khắc phục lỗi không đăng nhập được khi đổi/thêm tên miền mới (http/https bookonwardticket.net)",

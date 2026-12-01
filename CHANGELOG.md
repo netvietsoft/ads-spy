@@ -4,6 +4,18 @@ Nhật ký thay đổi. Ngày mới nhất ở trên. Chi tiết kiến trúc: [
 
 ---
 
+## 2026-12-01 — Dọn Dẹp Rác, Xóa Cache/Profile/Dump Thừa (~700 MB) & Sắp Xếp Lại Cấu Trúc Thư Mục (TASK-074)
+
+- **Xóa sạch thư mục rác, cache/build/profile nặng & dump thừa**:
+  - Xóa các thư mục nháp/cache/profile thừa trên workspace local (~700 MB): `apps/api/.pw-profile/` (348 MB), `apps/api/apps/` (19.5 MB — thư mục lồng tạo nhầm), `apps/web/.next/` (234 MB), `apps/web/.next-dev/` (92 MB), `apps/web/tsconfig.tsbuildinfo`, `.superpowers/` (78 file diff/log cũ), `logs/` (17 log dev cũ), `old/` (`ads-spy-main.zip`), `scratch/` & `apps/api/scratch/`, `Test/` (rỗng), `Traffic tool/`, `apps/web/app/traffictool/`, `shopify-dawn-clone-overtimegearz-shop.zip`, `scripts/__pycache__/`.
+  - Gỡ khỏi git 2 file dump SQL nén chạy 1 lần (`scripts/safe_sync_affiliates_to_mmo_coin.sql.gz` 3.48 MB & `scripts/safe_sync_bw_aff_and_traffic.sql.gz` 1.27 MB) và file debug cũ `.playwright-mcp/page-2026-08-26T05-03-04-839Z.yml`.
+- **Sắp xếp lại cấu trúc & cập nhật `.gitignore`**:
+  - Gom 20 script chạy 1 lần trong `scripts/` vào `scripts/archive/`, giữ lại đúng 6 script vận hành cốt lõi ở `scripts/`.
+  - Gom 4 script debug `overtimegearz.shop` trong `apps/api/scripts/` vào `apps/api/scripts/debug/`, giữ lại đúng 5 script lõi ở `apps/api/scripts/`.
+  - Bổ sung `.playwright-mcp/`, `*.sql.gz`, `apps/api/apps/` vào `.gitignore`.
+
+---
+
 ## 2026-11-30 — Khắc Phục Lỗi Không Đăng Nhập Được Khi Đổi/Thêm Tên Miền Mới (`http://bookonwardticket.net` / `https://bookonwardticket.net`) (TASK-073)
 
 - **Tự Động Thích Ứng Cookie `Domain` & Cờ `Secure` Theo Giao Thức / Host Thực Tế (`cookie.util.ts`, `login/page.tsx`, `auth-api.ts`)**:
